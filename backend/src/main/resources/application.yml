@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/hackathon
+    username: user
+    password: password
+  jpa:
+    hibernate:
+      ddl-auto: update
+server:
+  port: 8080
