@@ -1,0 +1,5 @@
+INPUT:
+I need you to change the "icon ChatApp" at the top left page be a link to "home". Currently in the UI if the user are inside of some conversation, it can not back to "home"... out of conversation chat
+
+OUTPUT:
+Changed the .logo div to a <button> in ChatHeader.vue that sets chatStore.currentChat = null on click, which clears the active conversation and returns to the empty sidebar state. Styled it to look like a clickable link with a subtle hover background.

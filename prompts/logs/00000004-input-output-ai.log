@@ -1,0 +1,32 @@
+INPUT:
+Implement Contacts/Friends feature: friend requests (send/accept/reject by username), friend list, remove friend, user-to-user ban (blocks messaging, terminates friendship), personal messaging restriction (only between friends with no ban). Spring Boot backend + Vue.js frontend + WebSocket notifications.
+
+OUTPUT:
+Implemented full Contacts/Friends feature.
+
+BACKEND (new files):
+- entity/FriendRequest.java — friend_requests table (sender, receiver, message, status PENDING/ACCEPTED/REJECTED, unique constraint)
+- entity/Friendship.java — friendships table (user1_id < user2_id for canonical ordering, unique constraint)
+- entity/UserBan.java — user_bans table (banner, banned, unique constraint)
+- repository/FriendRequestRepository.java — findPendingByUser, findBetweenUsers, findBySenderAndReceiver
+- repository/FriendshipRepository.java — findAllByUserId, existsBetween, findByUser1IdAndUser2Id
+- repository/UserBanRepository.java — findByBannerAndBanned, existsBanBetween, findByBanner
+- dto/SendFriendRequestRequest.java, FriendRequestDto.java, FriendDto.java, UserBanDto.java
+- service/FriendService.java — all business rules: no self-request, no duplicate, no request when banned, auto-accept if reverse request exists, ban removes friendship and cancels requests
+- controller/FriendController.java — POST /api/friends/request, POST /request/{id}/accept|reject, GET /api/friends, GET /api/friends/requests, DELETE /{friendshipId}, POST /ban, DELETE /ban/{userId}, GET /ban, GET /can-message/{userId}
+
+BACKEND (modified):
+- repository/UserRepository.java — added findByUsername
+- config/WebSocketConfig.java — added /queue to broker, userDestinationPrefix /user
+
+FRONTEND (new files):
+- src/services/friendsApi.js — REST client for all friends endpoints
+- src/store/friends.js — reactive store with load(), sendRequest, accept/reject, removeFriend, banUser, unbanUser, WS notification handler
+- src/components/FriendsPanel.vue — friends list with message/remove/ban actions + notification badge
+- src/components/AddFriendModal.vue — send friend request by username with optional message
+- src/components/FriendRequestsModal.vue — incoming (accept/reject) + outgoing tabs
+
+FRONTEND (modified):
+- src/components/ChatLayout.vue — loads friendsStore on mount, adds FriendsPanel to sidebar
+- src/components/MessageInput.vue — blocked notice when DM messaging is restricted
+- src/services/websocket.js — subscribes to /user/queue/friends, routes to friendsStore.handleNotification

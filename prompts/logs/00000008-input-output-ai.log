@@ -1,0 +1,50 @@
+INPUT:
+Implement user presence and session management (full-stack: Spring Boot + Vue 3).
+
+Functional requirements:
+- Presence states: ONLINE, AFK, OFFLINE
+- AFK = no interaction for >1 minute in ALL tabs
+- Multi-tab: ONLINE if any tab active, AFK if all inactive, OFFLINE if no sessions
+- Server-side timeout logic (don't rely on frontend inactive events)
+- Active sessions: view (browser+IP), logout specific session, logout current only
+
+Backend:
+- UserSession entity (add fields to AuthToken: lastActivityAt, ipAddress, userAgent)
+- SessionService: updateActivity, getUserPresence, getActiveSessions, logoutSession
+- SessionController: POST /api/sessions/activity, GET /api/sessions, DELETE /api/sessions/{id}, GET /api/users/{id}/presence
+- PresenceScheduler: broadcast changes every 30s via WebSocket /topic/presence
+
+Frontend:
+- useActivityTracker composable (mouse/keyboard/click throttled to 10s -> POST activity)
+- presenceStore (reactive map userId -> status)
+- PresenceIndicator.vue component (green/yellow/gray dot)
+- sessionsApi.js service
+- Real sessions modal in ChatHeader.vue (replace stub)
+- WebSocket subscription to /topic/presence
+
+OUTPUT:
+Implemented full user presence and session management:
+
+BACKEND (modified/created):
+- AuthToken.java: added lastActivityAt, ipAddress, userAgent fields
+- AuthTokenRepository.java: added findByUserAndExpiresAtAfter, findByUserIdAndExpiresAtAfter, findByIdAndUser queries
+- Application.java: added @EnableScheduling
+- entity/PresenceStatus.java: ONLINE/AFK/OFFLINE enum
+- dto/SessionDto.java: id, userAgent, ipAddress, lastActivityAt, createdAt, current
+- dto/PresenceDto.java: userId, username, status
+- service/SessionService.java: updateActivity, getUserPresence, getUserPresenceDto, getActiveSessions, logoutSession
+- controller/SessionController.java: POST /api/sessions/activity, GET /api/sessions, DELETE /api/sessions/{id}, GET /api/users/{id}/presence
+- config/PresenceScheduler.java: @Scheduled(fixedDelay=30000) broadcasts /topic/presence on status changes
+- AuthService.java: now accepts ip+userAgent, sets lastActivityAt=now on login/register
+- AuthController.java: injects HttpServletRequest, extracts client IP (X-Forwarded-For aware) and User-Agent
+
+FRONTEND (modified/created):
+- services/sessionsApi.js: updateActivity, getActiveSessions, logoutSession, getUserPresence
+- composables/useActivityTracker.js: throttled (10s) mousemove/keydown/click/touchstart listeners + 30s heartbeat interval
+- store/presence.js: reactive map, update(userId, status), get(userId), getCss(userId)
+- components/PresenceIndicator.vue: dot with online/afk/offline CSS classes from prop or presenceStore
+- services/websocket.js: added /topic/presence subscription → presenceStore.update
+- views/HomeView.vue: added useActivityTracker()
+- components/ChatHeader.vue: replaced stub sessions modal with real API calls, sessions list with logout actions, real presence dot
+- components/MemberList.vue: uses PresenceIndicator + presenceStore for real-time member status
+- components/ContactList.vue: uses PresenceIndicator + presenceStore for contact presence

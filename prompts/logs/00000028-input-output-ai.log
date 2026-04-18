@@ -1,0 +1,9 @@
+INPUT:
+Notification area is not updating in real-time. When I click in the bell, the notification is there, but I did not get the alert notification in the bell icon.
+
+OUTPUT:
+Root cause: Spring Boot's default Jackson configuration serializes LocalDateTime as a numeric array [2024, 4, 20, 10, 30, 0] instead of ISO string "2024-04-20T10:30:00". In JavaScript, new Date([...]).getTime() returns NaN, so the comparison n.ts > readAt was always false, making unreadCount always 0 — the badge never appeared.
+
+Fix 1: Added spring.jackson.serialization.write-dates-as-timestamps: false to application.yml. This makes all LocalDateTime fields serialize as ISO strings, which JavaScript's Date constructor parses correctly.
+
+Fix 2: Added NaN guard in notificationStore.js — unreadCount now counts notifications where ts is NaN (invalid date) as unread, as a defensive fallback.

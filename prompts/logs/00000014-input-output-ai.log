@@ -1,0 +1,28 @@
+INPUT:
+Implement a real-time Messaging system (room chats and personal chats) with backend and frontend changes. Requirements: WebSocket for new/edit/delete, REST for history/pagination, optimistic UI, watermark system, 100K+ message support, no polling.
+
+OUTPUT:
+Implemented full messaging system end-to-end.
+
+BACKEND (new files):
+- entity/Chat.java - type ROOM/DM, roomId for room chats
+- entity/ChatParticipant.java - unique (chat_id, user_id), tracks lastSeenMessageId
+- entity/Message.java - id, chat, sender, content (3072 chars), replyToId, clientId, edited, deleted, createdAt, updatedAt; indexed on (chat_id, id)
+- repository/ChatRepository.java - findByTypeAndRoomId, findDmBetween (JPQL EXISTS)
+- repository/ChatParticipantRepository.java - findByChatAndUser, existsByChatAndUser
+- repository/MessageRepository.java - paginated queries with beforeId for infinite scroll
+- dto/ChatDto.java, MessageDto.java (with ReplyPreview inner class), SendMessageRequest.java
+- service/ChatService.java - getOrCreateRoomChat (checks RoomMember), getOrCreateDmChat (checks friendship + ban via existsBetween/existsBanBetween), assertRoomAccess
+- service/MessageService.java - send (optimistic broadcast), edit (author only), delete (author or room admin), getMessages (paginates with beforeId, batch-loads reply previews), markRead
+- controller/ChatController.java - POST /api/chats/room/{roomId}, POST /api/chats/dm/{userId}
+- controller/MessageController.java - POST/GET/PUT/DELETE /api/messages, POST /api/messages/{chatId}/read
+
+FRONTEND (new/updated files):
+- services/chatsApi.js - getRoomChat, getDmChat
+- services/messagesApi.js - getMessages (beforeId pagination), send, edit, delete, markRead
+- services/websocket.js - added subscribeToChat/unsubscribeFromChat for /topic/chat.{id}
+- store/chat.js - full rewrite: backendChatIds map, selectRoom/selectContact fetch chatId from backend, sendMessage with optimistic UUID-based clientId dedup, editMessage/deleteMessage with rollback on error, loadMoreMessages for infinite scroll, handleChatEvent (NEW/EDIT/DELETE_MESSAGE)
+- components/ChatLayout.vue - watches currentChat.backendChatId to call subscribeToChat
+- components/MessageItem.vue - uses content/senderUsername/createdAt/edited fields; isOwn from authStore.user.id; pending state shown as dimmed
+- components/MessageList.vue - isRoomAdmin from room.admin flag; loadMoreMessages awaited
+- components/MessageInput.vue - dmBlocked via missing backendChatId; uses content field for reply preview; simplified sendMessage call

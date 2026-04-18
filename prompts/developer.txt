@@ -1,0 +1,14 @@
+You are a senior full-stack developer.
+
+Implement the following feature:
+{{INPUT}}
+
+Use:
+- existing project structure
+- clean and minimal code
+- Spring Boot for backend
+- Vue.js for frontend
+
+Output:
+- only necessary code
+- indicate file paths for each snippet

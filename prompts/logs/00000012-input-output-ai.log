@@ -1,0 +1,21 @@
+INPUT:
+[Continued from previous session] Implement the Chat Rooms feature - wire remaining frontend components to real backend: websocket.js room subscriptions, RoomList.vue, PublicRoomCatalog.vue, MemberList.vue, ManageRoomModal.vue, ChatLayout.vue, ContactList.vue, and new CreateRoomModal.vue.
+
+OUTPUT:
+Updated the following files to complete the Chat Rooms feature frontend wiring:
+
+1. frontend/src/services/websocket.js — Added subscribeToRoom()/unsubscribeFromRoom() exports, /user/queue/room-invitations subscription, and initial subscription to all myRooms on connect.
+
+2. frontend/src/components/RoomList.vue — Replaced chatStore.rooms with roomsStore.myPublicRooms / roomsStore.myPrivateRooms.
+
+3. frontend/src/components/PublicRoomCatalog.vue — Replaced mock filtering with real roomsApi.getPublicRooms(search) call (with debounce via watch), join via roomsStore.joinRoom() + subscribeToRoom(), loading/error states.
+
+4. frontend/src/components/MemberList.vue — Fixed isAdmin to use room.admin flag from RoomDto; fixed owner display to use room.ownerUsername; invite button now opens ManageRoomModal (admin only).
+
+5. frontend/src/components/ManageRoomModal.vue — Fully rewired: ban→roomsStore.removeMember, unban→roomsStore.unbanUser, toggleAdmin→grantAdmin/revokeAdmin, invite→roomsStore.inviteUser, save→roomsStore.updateRoom, delete→roomsStore.deleteRoom. Loads banned list when tab opens. Uses userId (number) instead of id.
+
+6. frontend/src/components/CreateRoomModal.vue — New component: name/description/visibility form, calls roomsStore.createRoom, subscribes to the new room, selects it.
+
+7. frontend/src/components/ChatLayout.vue — onMounted now loads rooms, pending invitations, and subscribes to all existing room topics. Create Room button opens CreateRoomModal.
+
+8. frontend/src/components/ContactList.vue — Replaced chatStore.contacts with friendsStore.friends, keyed by userId, presence from presenceStore.

@@ -1,0 +1,14 @@
+INPUT:
+Implement friend presence status (online, AFK, offline) in the friend list.
+Integrate with existing presence system. Do NOT reimplement presence logic.
+
+OUTPUT:
+Backend:
+- FriendDto.java: added presenceStatus field + getter/setter
+- FriendService.java: injected SessionService, listFriends() now calls sessionService.getUserPresence(dto.getUserId()).name() to enrich each FriendDto
+
+Frontend:
+- store/friends.js: imported presenceStore, load() now seeds presenceStore from API response (f.presenceStatus)
+- components/FriendsPanel.vue: imported PresenceIndicator + presenceStore, renders <PresenceIndicator :userId="f.userId" /> next to each friend's username
+
+Real-time updates handled by existing WebSocket /topic/presence subscription in websocket.js → presenceStore, which PresenceIndicator reads reactively.

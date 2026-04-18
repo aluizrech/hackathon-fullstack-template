@@ -1,0 +1,10 @@
+INPUT:
+Fix the notification system so that the notification area updates in real-time.
+
+OUTPUT:
+Root cause: Two issues.
+
+1. Backend — no STOMP Principal set. WebSocketConfig had no ChannelInterceptor. With SessionCreationPolicy.STATELESS the HTTP TokenAuthFilter sets SecurityContext per HTTP request, but STOMP sessions get no Principal. convertAndSendToUser(username,...) routes via SimpUserRegistry which finds zero matching sessions — all user-specific pushes silently dropped.
+   Fix: Created WebSocketAuthInterceptor.java: intercepts STOMP CONNECT frames, reads Authorization: Bearer {token} header, validates token against DB, calls accessor.setUser(() -> username). Registered via WebSocketConfig.configureClientInboundChannel().
+
+2. Frontend — notificationStore.js used plain getter methods inside reactive() to derive state across stores. Replaced with proper computed() refs (all, unreadCount) placed directly in the reactive() object which auto-unwraps them. This guarantees Vue's dependency tracking works correctly when friendsStore.incoming or roomsStore.pendingInvitations changes.

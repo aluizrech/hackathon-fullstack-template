@@ -1,0 +1,7 @@
+INPUT:
+Necessary a better message when some banned user try to join in a public group - roomsApi.js:9 POST http://192.168.1.108:8080/api/rooms/1/join 403 (Forbidden)
+
+OUTPUT:
+The backend already returns "You are banned from this room" in the 403 response body. The problem was PublicRoomCatalog.vue used alert(e.message) which shows a native browser popup.
+
+Fix: replaced alert() with an inline joinError ref; added a styled error banner (red tinted, dismissable) that appears inside the modal above the room table when the join fails.

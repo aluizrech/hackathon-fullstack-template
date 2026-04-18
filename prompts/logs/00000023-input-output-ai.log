@@ -1,0 +1,5 @@
+INPUT:
+Backend is returning a 403 response with no message/body
+
+OUTPUT:
+In Spring Boot 3 + Spring Security, ResponseStatusException can bypass the /error endpoint and return an empty body even with server.error.include-message: always. Created GlobalExceptionHandler.java (@RestControllerAdvice) that explicitly catches ResponseStatusException and always returns a JSON body with status + message fields, making the reason string reliably available to the frontend.

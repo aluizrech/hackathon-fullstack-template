@@ -1,0 +1,15 @@
+INPUT:
+Implement a User Profile feature with UI and backend support — user info, stats (rooms/messages/friends), activity (last login, sessions), change password, delete account.
+
+OUTPUT:
+Backend:
+- Added repository methods: countBySenderIdAndDeletedFalse + bulk deletes to MessageRepository; findByUploaderId + bulk deletes to AttachmentRepository; deleteAllByUser + findLastActivityByUser to AuthTokenRepository; countByUser + deleteAllByUser to RoomMemberRepository; deleteAllByUser to RoomAdminRepository, FriendshipRepository (+ countByUserId), FriendRequestRepository, UserBanRepository, RoomBanRepository, ChatParticipantRepository + deleteByChat, RoomInvitationRepository; findByOwner to ChatRoomRepository
+- Created UserProfileDto (id, username, email, createdAt, lastActivity, activeSessions, roomsCount, messagesCount, friendsCount)
+- Created ChangePasswordRequest DTO
+- Created UserService: getProfile() aggregates all data, changePassword() with current-password validation, deleteAccount() with password confirmation + full 9-phase cleanup cascade
+- Created UserController: GET /api/users/me, PUT /api/users/me/password, DELETE /api/users/me
+
+Frontend:
+- Created profileApi.js (getProfile, changePassword, deleteAccount)
+- Created UserProfileModal.vue: avatar, user info, stats grid, activity rows, change password form, delete account confirmation with password entry
+- ChatHeader.vue: username is now a clickable button that opens UserProfileModal; imported UserProfileModal

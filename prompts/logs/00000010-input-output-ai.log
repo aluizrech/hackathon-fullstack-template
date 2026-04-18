@@ -1,0 +1,13 @@
+INPUT:
+Fix AFK status not updating after inactivity.
+
+OUTPUT:
+Root cause: useActivityTracker.js had a 30-second setInterval that unconditionally called sessionsApi.updateActivity() even when the user was idle. This kept lastActivityAt fresh, so the 60-second backend threshold was never crossed → user was always ONLINE.
+
+Fix (frontend only, 1 file):
+- Removed the setInterval heartbeat from useActivityTracker.js
+- Kept: initial ping on mount, event-based pings (mousemove/keydown/click/touchstart) throttled to 10s
+- Now lastActivityAt only updates on real user interaction
+- Backend getUserPresence() was already correct — computes AFK dynamically from timestamp
+
+No backend changes needed.

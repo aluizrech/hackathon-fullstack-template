@@ -1,0 +1,22 @@
+INPUT:
+[Session continuation] Implement Header Notification Area feature:
+- Add bell icon + gear icon near username in header
+- Create notificationStore.js aggregating friendsStore.incoming + roomsStore.pendingInvitations
+- Create NotificationBell.vue with dropdown, accept/decline actions
+- Add backend POST /api/rooms/{id}/invite/decline endpoint
+- Update FriendsPanel.vue to remove 📬 button and FriendRequestsModal
+- Mark-as-read via localStorage notif_read_at timestamp
+
+OUTPUT:
+Implemented the complete Header Notification Area feature:
+
+Backend:
+- Added declineInvitation() to RoomService.java (sets status to DECLINED)
+- Added POST /api/rooms/{id}/invite/decline endpoint to RoomController.java
+
+Frontend:
+- Added declineInvitation to roomsApi.js and roomsStore.js
+- Created src/store/notificationStore.js: aggregates friendsStore.incoming + roomsStore.pendingInvitations, tracks readAt via localStorage, exposes unreadCount computed
+- Created src/components/NotificationBell.vue: bell button with unread badge, dropdown with friend requests and room invitations, accept/decline actions, backdrop click-to-close, marks as read on open
+- Updated ChatHeader.vue: added NotificationBell + gear icon (opens profile modal)
+- Updated FriendsPanel.vue: removed 📬 button, showRequests ref, FriendRequestsModal import/usage, and notif-dot CSS

@@ -1,0 +1,10 @@
+You are an expert debugger.
+
+Error:
+{{INPUT}}
+
+Explain:
+- root cause
+- how to fix
+
+Provide corrected code if possible.

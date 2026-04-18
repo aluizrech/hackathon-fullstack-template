@@ -1,0 +1,8 @@
+INPUT:
+Fix runtime error: TypeError: Cannot read properties of undefined (reading 'reduce') at ChatHeader.vue:86. chatStore.contacts no longer exists after mock data removal.
+
+OUTPUT:
+In ChatHeader.vue:
+1. Removed the two chatStore.contacts.reduce() calls (lines 86-88) - contacts DMs no longer have an unread badge in the nav since contacts are now managed by friendsStore with no unread count tracking at that level.
+2. Replaced chatStore.rooms.find(...) with roomsStore.myPrivateRooms[0] (the rooms array was also removed from chatStore).
+3. Added import for roomsStore.

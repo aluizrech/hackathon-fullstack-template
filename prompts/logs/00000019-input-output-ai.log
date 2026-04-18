@@ -1,0 +1,33 @@
+INPUT:
+[Continued from previous session] Continue the attachments feature for room chats and personal chats. The first three backend files were already created (Attachment entity, AttachmentRepository, AttachmentDto). Still needed:
+- Update application.yml with multipart config + app.upload.dir
+- Update ChatService.java with assertAccessByChatId helper
+- Create AttachmentService.java
+- Create AttachmentController.java
+- Update MessageDto.java to add attachments field
+- Update SendMessageRequest.java to add attachmentIds
+- Update MessageService.java to link attachments and include in DTO
+- Create services/attachmentsApi.js (frontend)
+- Update store/chat.js sendMessage to accept files
+- Update MessageInput.vue (file picker + paste)
+- Update MessageItem.vue (image preview + file download)
+
+OUTPUT:
+Completed the full attachments feature:
+
+Backend:
+- application.yml: Added spring.servlet.multipart (20MB max) and app.upload.dir: ./uploads
+- ChatService.java: Added assertAccessByChatId(Long chatId, User user) helper
+- AttachmentService.java: Created with upload (3MB image / 20MB file size limits, UUID-stored filenames, access check), download (access check, returns Resource), getForMessages (batch load for message list)
+- AttachmentController.java: POST /api/attachments/upload (multipart: chatId, file, optional comment), GET /api/attachments/{id} (inline for images/PDF, attachment otherwise)
+- MessageDto.java: Added List<AttachmentDto> attachments field with getter/setter
+- SendMessageRequest.java: Added List<Long> attachmentIds field
+- MessageService.java: Links attachments (sets messageId) on send, batch-loads attachments in getMessages, includes in buildDto; relaxed content validation when attachmentIds present
+- TokenAuthFilter.java: Added fallback to ?token= query param so browser-native <img src> requests authenticate
+
+Frontend:
+- attachmentsApi.js: upload (multipart), downloadUrl (with ?token= for img src), downloadFile (fetch + blob URL download)
+- chat.js: sendMessage(text, files) - uploads files first, collects IDs, passes to messagesApi.send
+- messagesApi.js: send() now accepts and passes attachmentIds
+- MessageInput.vue: send() passes pendingFiles to chatStore.sendMessage; added onPaste() handler for clipboard image paste
+- MessageItem.vue: Renders image attachments as inline previews (max 320x240, click to download) and other files as download cards with filename/size

@@ -1,0 +1,110 @@
+input:
+You are a senior software architect, I need you to create a prompt to Claude code develop this functionality.
+I'll use your prompt to send to Claude Code CLI to create the code.
+
+## 2. Functional Requirements
+### 2.1 User Accounts and Authentication
+#### 2.1.1 Registration
+   The system shall allow self-registration using:
+*  email
+*  password
+*  unique username
+#### 2.1.2 Registration Rules
+*  Email must be unique.
+*  Username must be unique.
+*  Username is immutable after registration.
+*  Email verification is not required.
+#### 2.1.3 Authentication
+   The system shall support:
+*  sign in with email and password
+*  sign out (logs out the current browser session only; other active sessions are not affected)
+*  persistent login across browser close/reopen
+
+
+# Appendix A: Wireframes:
+## Initial sing in / Register page
+```
++----------------------------------------------------------------------------------+
+| LOGO                                                     [Sign in] [Register]    |
++----------------------------------------------------------------------------------+
+
++----------------------------------+    +----------------------------------------+
+|            SIGN IN               |    |               REGISTER                 |
+|----------------------------------|    |----------------------------------------|
+| Email                            |    | Email                                  |
+| [______________________________] |    | [______________________________]       |
+| Password                         |    | Username                               |
+| [______________________________] |    | [______________________________]       |
+| [ ] Keep me signed in            |    | Password                               |
+|                                  |    | [______________________________]       |
+| ( Sign in )                      |    | Confirm password                       |
+|                                  |    | [______________________________]       |
+| Forgot password?                 |    |                                        |
++----------------------------------+    | ( Create account )                     |
+                                        +----------------------------------------+
+```
+
+Constraints:
+- Always consider the @REQUIREMENTS.md file as constraint rules for the output solution
+- Spring Boot backend
+- Vue.js frontend
+- WebSocket for real-time updates
+- PostgreSQL database
+
+Output:
+- high-level architecture
+- list of components
+- API endpoints
+- data model
+
+Notes:
+Back-end directory is ./backend
+Front-end directory is ./frontend
+
+Keep it simple.
+
+output:
+Everything is in place. Here's a summary of what was implemented:
+
+  ---
+  Backend (Spring Boot)
+
+  ┌───────────────────────────────────────┬────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │                 File                  │                                                      Purpose                                                       │
+  ├───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ entity/User.java                      │ Users table — email + username unique, username immutable, password hashed                                         │
+  ├───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ entity/AuthToken.java                 │ Sessions table — UUID token, expiry, FK to user                                                                    │
+  ├───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ repository/UserRepository.java        │ JPA — findByEmail, existsByEmail/Username                                                                          │
+  ├───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ repository/AuthTokenRepository.java   │ JPA — findByToken, deleteByToken                                                                                   │
+  ├───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ dto/{Register,Login,Auth}Request.java │ Request/response shapes                                                                                            │
+  ├───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ service/AuthService.java              │ Register (conflict checks + BCrypt hash), login (credential verify), logout (delete token from DB), token issuance │
+  ├───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ controller/AuthController.java        │ POST /api/auth/register, POST /api/auth/login, POST /api/auth/logout, GET /api/auth/me                             │
+  ├───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ security/TokenAuthFilter.java         │ Reads Authorization: Bearer <token>, looks it up in DB, checks expiry, sets security context                       │
+  ├───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ config/SecurityConfig.java            │ CORS (allows localhost:3000), CSRF disabled, stateless sessions, /api/auth/** + /ws/** permitted without auth      │
+  └───────────────────────────────────────┴────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+  Frontend (Vue 3)
+
+  ┌────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │        File        │                                                         Purpose                                                          │
+  ├────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ store/auth.js      │ Reactive auth state — login() stores in localStorage (persistent) or sessionStorage (session-only), logout() clears both │
+  ├────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ services/api.js    │ fetch wrapper that injects Authorization header automatically                                                            │
+  ├────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ router/index.js    │ Route guard: unauthenticated → /auth, authenticated → /                                                                  │
+  ├────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ views/AuthView.vue │ Sign in + Register side by side, form validation, error display                                                          │
+  ├────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ views/HomeView.vue │ Existing WebSocket demo + sign-out button                                                                                │
+  └────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+  Token strategy: keepMeSignedIn=true → 30-day token in localStorage; unchecked → 24-hour token in sessionStorage. Logout deletes the server-side record, invalidating that session only.

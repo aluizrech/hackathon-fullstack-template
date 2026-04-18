@@ -1,0 +1,8 @@
+INPUT:
+Fix CORS errors: SockJS WebSocket blocked (Access-Control-Allow-Credentials must be true) and REST API returning 403 due to missing credentials header.
+
+OUTPUT:
+Fixed SecurityConfig.corsConfigurationSource():
+- Added config.setAllowCredentials(true) — required by SockJS which sends XHR with withCredentials:true
+- Added config.setExposedHeaders(List.of("*")) — allows browser to read response headers
+- allowedOriginPatterns("*") is compatible with allowCredentials(true) in Spring Security

@@ -1,0 +1,20 @@
+INPUT:
+Fix notification bugs: DM notifications never displayed, room notifications only after page refresh.
+
+OUTPUT:
+Root cause: notification payload only contained chatId (numeric backend ID). Frontend had to reverse-map chatId→roomId or chatId→dm-{userId} via backendChatIds, but:
+- Room map populated async on mount — race condition → falls to wrong bucket
+- DM map only populated when DM is opened → always misses
+
+Fix (backend MessageService.notifyParticipants):
+- Room chats: payload now includes roomId
+- DM chats: payload now includes senderUserId  
+- CHAT_READ broadcast: also includes roomId for room chats
+
+Fix (frontend chatStore.handleNotification):
+- Takes full payload object instead of (type, chatId)
+- NEW_MESSAGE_NOTIFICATION with roomId: finds room directly via roomId (no map needed), also backfills backendChatIds[room.id] = chatId
+- NEW_MESSAGE_NOTIFICATION with senderUserId: sets backendChatIds['dm-{senderUserId}'] = chatId so dmUnread() lookup works immediately
+- CHAT_READ: uses roomId for room lookup, chatId for DM
+
+Fix (websocket.js): passes full parsed JSON to chatStore.handleNotification instead of destructured fields.

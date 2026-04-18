@@ -1,0 +1,11 @@
+INPUT:
+Fix notification behavior: unread indicators must disappear immediately when user opens a chat, and updates must be real-time via WebSocket.
+
+OUTPUT:
+Three targeted fixes:
+
+1. Backend MessageService.markRead() - was silently no-op for room chats (no ChatParticipant record existed). Fixed to upsert: creates the record if it doesn't exist. Also broadcasts CHAT_READ event to /user/queue/notifications for multi-tab support.
+
+2. Frontend chatStore.handleNotification() - new CHAT_READ handler: clears unread (room.unreadCount=0 or dmUnreads[chatId]=0) when another session marks the chat read. Also added addSubscribedChat(chatId) method.
+
+3. Frontend double-count fix - chatStore gets subscribedChatIds (Set). subscribeToChat() in websocket.js now calls chatStore.addSubscribedChat(chatId). handleNotification() skips NEW_MESSAGE_NOTIFICATION for subscribed chats (topic subscription already handles it via handleChatEvent) — prevents double-incrementing unread when user previously opened and then navigated away from a chat.

@@ -1,0 +1,15 @@
+INPUT:
+Centralize backend base URL in the frontend — single source of truth.
+
+OUTPUT:
+Created:
+- frontend/src/config/api.js: exports API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080'
+- frontend/.env: VITE_API_BASE_URL=http://localhost:8080
+
+Updated (replaced local hardcoded constants with import from config/api.js):
+- services/api.js: removed BASE_URL local const, imports API_BASE_URL
+- services/friendsApi.js: removed BASE local const, imports API_BASE_URL
+- services/sessionsApi.js: const BASE = API_BASE_URL (import from config)
+- services/websocket.js: SockJS URL uses API_BASE_URL (import from config)
+
+No axios introduced — kept existing fetch wrappers unchanged.

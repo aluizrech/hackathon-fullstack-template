@@ -1,0 +1,8 @@
+INPUT:
+Reorganize the chat UI layout - remove search box from left sidebar, remove "+" to add room from left sidebar, remove contact room section (keep friends list/notifications/"+"), move right sidebar to left side.
+
+OUTPUT:
+ChatLayout.vue: sidebar moved to left (DOM reorder), removed .sidebar-search, removed ContactList, removed create-room-btn and CreateRoomModal (moved to header), renamed right-sidebar→left-sidebar, border-right on sidebar, removed border-right from main-area.
+RoomList.vue: removed "+" button from list-header, removed showCatalog ref and PublicRoomCatalog import (catalog still accessible from ChatHeader), removed dead .icon-btn CSS.
+ChatHeader.vue: added CreateRoomModal import, showCreateRoom ref, "+ Create Room" nav button, and <CreateRoomModal> in template.
+ContactList.vue: file kept but no longer imported/used anywhere.

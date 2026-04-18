@@ -1,0 +1,16 @@
+ChatGPT, you are a senior software architect, I need you to create a prompt to Claude code develop this functionality. Do not say who to write the code. Use a md format.
+
+{{INPUT}}
+
+Constraints:
+- Always consider the @REQUIREMENTS.md file as constraint rules for the output solution
+- Spring Boot backend
+- Vue.js frontend
+- WebSocket for real-time updates
+- PostgreSQL database
+
+Notes:
+Back-end directory is ./backend
+Front-end directory is ./frontend
+
+Keep it simple.

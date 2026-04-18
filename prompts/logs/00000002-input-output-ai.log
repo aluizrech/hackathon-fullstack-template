@@ -1,0 +1,13 @@
+input:
+I'm having a cors issue. I need you allow for any host for now, while I'm in a development process. auth:1 Access to fetch at 'http://localhost:8080/api/auth/register' from origin 'http://localhost:5173' has been blocked by
+  CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+  :8080/api/auth/register:1  Failed to load resource: net::ERR_FAILED
+  auth:1 Access to fetch at 'http://localhost:8080/api/auth/register' from origin 'http://localhost:5173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No
+  'Access-Control-Allow-Origin' header is present on the requested resource.
+  :8080/api/auth/register:1  Failed to load resource: net::ERR_FAILED
+
+output:
+Also remove the now-unused setAllowedOrigins line — actually that's already replaced. One more thing: setAllowedOrigins(List.of("*")) doesn't work with Spring Security's CORS when credentials are involved, but
+  setAllowedOriginPatterns(List.of("*")) does. That's what I used.
+
+  Restart the backend and it will accept requests from any origin (localhost:5173, localhost:3000, etc.).

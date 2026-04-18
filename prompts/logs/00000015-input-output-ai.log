@@ -1,0 +1,5 @@
+INPUT:
+Fix ConflictingBeanDefinitionException: two classes named MessageController (com.example.app.websocket.MessageController and com.example.app.controller.MessageController).
+
+OUTPUT:
+Deleted backend/src/main/java/com/example/app/websocket/MessageController.java — it was the original template stub (@MessageMapping("/send") → /topic/messages) which is fully superseded by the new MessageController in the controller package. No behavior is lost.

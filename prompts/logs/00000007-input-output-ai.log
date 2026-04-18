@@ -1,0 +1,11 @@
+INPUT:
+Fix friendship re-request rules: after cancel/reject/remove-friend, a new request must be allowed. Bans still block. Currently blocked by: (1) findBySenderAndReceiver returns all statuses not just PENDING, (2) unique DB constraint on (sender_id, receiver_id) prevents inserting when stale record exists.
+
+OUTPUT:
+FriendRequestRepository.java:
+- Added findPendingBySenderAndReceiver() — filters by status='PENDING' only
+
+FriendService.sendRequest():
+- Replaced findBySenderAndReceiver duplicate check with findPendingBySenderAndReceiver (only PENDING blocks re-send)
+- Replaced auto-accept reverse check with findPendingBySenderAndReceiver (won't trigger on old REJECTED records)
+- Added: delete stale non-pending record (REJECTED/ACCEPTED) before inserting new one — avoids unique constraint violation on (sender_id, receiver_id)

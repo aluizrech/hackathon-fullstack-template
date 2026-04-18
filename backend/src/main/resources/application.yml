@@ -6,5 +6,17 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 25MB
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
 server:
   port: 8080
+  error:
+    include-message: always
+app:
+  upload:
+    dir: ./uploads

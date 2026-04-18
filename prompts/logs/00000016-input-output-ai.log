@@ -1,0 +1,18 @@
+INPUT:
+Implement Notifications system: unread indicators (room + DM), low-latency presence, WebSocket-based real-time updates.
+
+OUTPUT:
+Backend changes:
+- ChatParticipantRepository: added findByUserWithChat (JOIN FETCH to avoid lazy loading)
+- MessageRepository: added countByChatAndIdGreaterThanAndDeletedFalse for efficient unread queries
+- UnreadCountDto: new DTO (chatId, unreadCount)
+- MessageService.send(): after broadcasting NEW_MESSAGE, calls notifyParticipants() to send NEW_MESSAGE_NOTIFICATION to all other room members/DM participants via /user/queue/notifications
+- MessageService.getUnreadCounts(): iterates room memberships + DM ChatParticipants, counts messages with id > lastSeenMessageId
+- MessageController: added GET /api/messages/unread endpoint
+
+Frontend changes:
+- messagesApi.js: added getUnreadCounts()
+- chatStore.js: added dmUnreads{}, loadUnreadCounts(), handleNotification(type, chatId), getUnreadForChat(); updated selectContact to reset DM unread; updated handleChatEvent to increment dmUnreads for non-room chats; totalUnread now includes DM unreads
+- websocket.js: subscribes to /user/queue/notifications → chatStore.handleNotification
+- ChatLayout.vue: on mount, pre-fetches backendChatIds for all rooms then calls chatStore.loadUnreadCounts()
+- ContactList.vue: shows unread badge per DM contact using dmUnread(userId) helper

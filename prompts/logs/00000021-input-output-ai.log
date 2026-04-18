@@ -1,0 +1,9 @@
+INPUT:
+When a user has some chat opened and it gets banned. The user should not receive messages in that group. Currently it is working only if the user closes the group
+
+OUTPUT:
+Root cause: MEMBER_BANNED arrives via /topic/room.{id}, roomsStore.handleRoomEvent removed the user from selectedMembers but never unsubscribed from /topic/chat.{chatId}, so messages kept streaming in.
+
+Fix:
+1. rooms.js: imported authStore; in handleRoomEvent when MEMBER_BANNED and data.userId === authStore.user?.id: remove room from myRooms, clear selected state, set selfBannedRoomId = roomId (reactive signal)
+2. ChatLayout.vue: imported unsubscribeFromRoom/unsubscribeFromChat; added a watcher on roomsStore.selfBannedRoomId that unsubscribes from both the room and chat STOMP topics, clears chatStore.currentChat if that room is open, then resets the signal

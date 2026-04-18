@@ -105,7 +105,7 @@ Private rooms are not visible in the public catalog.
 Users may join a private room only by invitation.
 #### 2.4.5 Joining and Leaving Rooms
 * Users may freely join public rooms unless banned from that room.
-* Users may leave rooms freely.
+  * Users may leave rooms freely.
 * The owner cannot leave their own room.
 * The owner may only delete the room.
 #### 2.4.6 Room Deletion
@@ -295,7 +295,26 @@ ________________________________________
 1.	Connection dashboard for admin
 2.	Federation traffic info/statistics
 
+## Extra 
+### Consideration 1
+One implementation hint
+mind situation - when user joined the server, joined room and then never login for 1 year+
+if you use some queue of messages - this queue should not grow endlessly - user may not came back
+another point use chat water mark incremental ids to track message history integrity
+e.g. watermark for chat1 is 5 and last seem water mark by is 3 - it means that message 4 may be missing need to requery full history
+
+### Consideration 2
+you cannot use just REST calls for 100+ user message updates
+at the same time if you use only websockets for all data - app could be overcomplicated - good combination of classic REST and websockets for message updates could be a solution
+how to track user activity status - probably most optimal way - hook on cursor move and if cursor was moved during past 1-2 sec - send - user is active signal to server
+please mind that browser can "hibernate" application tab in case of inactivity - in this case all JS on the page will be stopped. So you cannot send user inactive signal.
+
+### Consideration 3
+also reminder - for 3 years old chat room message history may contain 100K messages, and user must be able to progressively scroll up to earliest messages
+ensure that you have test for this
+
 # Appendix A: Wireframes:
+## Initial sing in / Register page
 ```
 +----------------------------------------------------------------------------------+
 | LOGO                                                     [Sign in] [Register]    |
@@ -317,6 +336,7 @@ ________________________________________
                                         +----------------------------------------+
 ```
 
+## Recovery password page
 ```
 +-------------------------------------------------------------+
 | Forgot password                                              |

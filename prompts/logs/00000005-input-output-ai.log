@@ -1,0 +1,27 @@
+INPUT:
+Fix friend requests: sender sees requests in outgoing tab (not incoming), recipient sees them in incoming tab. Add cancel action for sender. Accept/reject only for recipient. WebSocket notification only to recipient.
+
+OUTPUT:
+Fixed 5 issues across backend and frontend:
+
+1. frontend/src/store/friends.js
+   - incoming getter: was filtering r.receiverUsername !== 'You' (always wrong), now filters r.receiverUsername === authStore.user?.username
+   - outgoing getter: same fix with senderUsername
+   - incomingCount: now uses this.incoming.length (only real incoming)
+   - added cancelRequest() action calling friendsApi.cancelRequest
+   - added FRIEND_REQUEST_CANCELLED handler in handleNotification
+
+2. frontend/src/services/friendsApi.js
+   - added cancelRequest: (id) => req('DELETE', `/api/friends/request/${id}`)
+
+3. frontend/src/components/FriendRequestsModal.vue
+   - incoming tab: shows accept/reject only (unchanged)
+   - outgoing tab: replaced static "Pending" badge with cancel button
+   - added cancel() function calling friendsStore.cancelRequest
+   - added cancel-btn and outgoing-badge styles
+
+4. backend FriendService.java
+   - added cancelRequest(): only sender can cancel, only PENDING requests, sends FRIEND_REQUEST_CANCELLED WS event to receiver
+
+5. backend FriendController.java
+   - added DELETE /api/friends/request/{id} mapped to friendService.cancelRequest

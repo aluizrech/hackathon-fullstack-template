@@ -1,0 +1,20 @@
+INPUT:
+Implement full chat UI with: top menu, message area, rooms+contacts on RIGHT side, accordion sidebar, auto-scroll, infinite scroll, multiline input with emoji/file/reply, unread indicators, admin modal UI (ban/unban, manage admins, delete messages/room).
+
+OUTPUT:
+Implemented complete chat UI with the following files:
+- src/store/chat.js — reactive chat state store with mock data, all mutations
+- src/components/ChatLayout.vue — 3-panel layout: main area + right sidebar
+- src/components/ChatHeader.vue — top nav with Public Rooms, Private Rooms, Contacts, Sessions, profile, sign out
+- src/components/MessageList.vue — auto-scroll, IntersectionObserver infinite scroll
+- src/components/MessageItem.vue — message with reply preview, attachments, hover menu (reply/edit/delete)
+- src/components/MessageInput.vue — multiline textarea, emoji picker, file attach, reply/edit context bar
+- src/components/RoomList.vue — accordion public/private rooms with unread badges
+- src/components/ContactList.vue — contacts with online/afk/offline indicators and unread badges
+- src/components/MemberList.vue — room members grouped by status with manage room button
+- src/components/ManageRoomModal.vue — tabbed admin modal: Members, Admins, Banned, Invitations, Settings
+- src/components/EmojiPicker.vue — 110+ emoji grid picker
+- src/components/PublicRoomCatalog.vue — searchable public room catalog modal
+- src/services/websocket.js — enhanced with reconnect, presence, proper chat message routing
+- src/views/HomeView.vue — simplified to mount ChatLayout and connect WebSocket
+- index.html — global reset CSS and scrollbar styling
